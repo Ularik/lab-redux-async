@@ -1,7 +1,6 @@
 import {
   createAsyncThunk,
-  createSlice,
-  type PayloadAction,
+  createSlice
 } from "@reduxjs/toolkit";
 import axiosApi from "../../axiosApi";
 import { type RootState } from "../../app/store";
@@ -17,6 +16,8 @@ const initialState: TaskListState = {
   loading: false,
   error: false,
 };
+
+
 
 export const fetchTasks = createAsyncThunk("tasks/fetchTasksData", async () => {
   const response = await axiosApi.get<TasksAPI | null>("/tasks.json");
@@ -40,6 +41,20 @@ export const createTask = createAsyncThunk<
   thunkApi.dispatch(fetchTasks());
 });
 
+
+export const changeTask = createAsyncThunk<void, Task>("task/changeTask", async (taskData, thunkApi) => {
+    const data = { status: taskData.status, text: taskData.text}
+    await axiosApi.put(`/tasks/${taskData.id}.json`, data);
+    thunkApi.dispatch(fetchTasks());
+});
+
+
+export const deleteTask = createAsyncThunk<void, number>('task/deleteTask', async (taskId, thunkApi) => {
+    await axiosApi.delete(`/tasks/${taskId}.json`);
+    thunkApi.dispatch(fetchTasks());
+})
+
+
 export const taskListSlice = createSlice({
   name: "tasks",
   initialState,
@@ -50,35 +65,48 @@ export const taskListSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder.addCase(fetchTasks.pending, (state) => {
-      state.loading = true;
-      state.error = false;
+      state.loading= true;
     });
-    builder.addCase(
-      fetchTasks.fulfilled,
-      (state, action: PayloadAction<Task[]>) => {
-        state.loading = false;
-        state.tasks = action.payload;
-      },
-    );
+    builder.addCase(fetchTasks.fulfilled, (state, action) => {
+      state.tasks = action.payload;
+      state.loading = false;
+    });
     builder.addCase(fetchTasks.rejected, (state) => {
       state.loading = false;
-      state.error = true;
+      state.error = true
     });
-    // createTask
+
     builder.addCase(createTask.pending, (state) => {
       state.loading = true;
-      state.error = false;
     });
     builder.addCase(createTask.fulfilled, (state) => {
-      state.loading = true;
-      state.error = false;
+      state.loading = false;
     });
     builder.addCase(createTask.rejected, (state) => {
       state.loading = false;
+    });
+
+    builder.addCase(changeTask.pending, (state) => {
+    });
+
+    builder.addCase(changeTask.fulfilled, (state) => {
+    });
+    builder.addCase(changeTask.rejected, (state) => {
       state.error = true;
+    });
+    builder.addCase(deleteTask.pending, (state) => {
+      state.loading = true;
+    });
+    builder.addCase(deleteTask.fulfilled, (state) => {
+      state.loading = false;
+    });
+    builder.addCase(deleteTask.rejected, (state) => {
+      state.loading = false
     });
   },
 });
+
+
 
 export const tasksReducer = taskListSlice.reducer;
 export const { clearTasks } = taskListSlice.actions;

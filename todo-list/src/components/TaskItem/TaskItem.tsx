@@ -4,6 +4,8 @@ import CardContent from "@mui/material/CardContent";
 import Checkbox from "@mui/material/Checkbox";
 import { Button } from "@mui/material";
 import { Box, Typography } from "@mui/material";
+import { useDispatch } from "react-redux";
+import { changeTask } from "../TaskList/TaskSlice";
 
 
 interface Props {
@@ -11,6 +13,13 @@ interface Props {
 }
 
 const TaskItem: React.FC<Props> = ({ task }) => {
+  const dispatch = useDispatch();
+
+  const changeStatus = () => {
+    const newTask = {...task, status: !task.status};
+    dispatch(changeTask(newTask));
+  };
+
   return (
     <Card
       sx={{
@@ -35,12 +44,8 @@ const TaskItem: React.FC<Props> = ({ task }) => {
             <Button size="small" sx={{ fontWeight: 600 }}>
               X
             </Button>
-            
-            {task.status ? (
-              <Checkbox defaultChecked />
-            ) : (
-              <Checkbox />
-            )}
+
+            <Checkbox checked={task.status} onClick={changeStatus} />
           </CardActions>
         </Box>
 

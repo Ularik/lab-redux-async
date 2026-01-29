@@ -5,7 +5,6 @@ import { fetchTasks } from "./TaskSlice";
 import { useEffect } from "react";
 import TaskItem from "../TaskItem/TaskItem";
 
-
 const TaskList = () => {
   const dispatch = useDispatch();
   const counterLoading = useSelector((state: RootState) => state.tasks.loading);
@@ -13,27 +12,23 @@ const TaskList = () => {
 
   useEffect(() => {
     void dispatch(fetchTasks());
-  }, [dispatch])
+  }, [dispatch]);
 
-    return (
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "20px",
-          alignItems: "center",
-          paddingBlock: "10px",
-        }}
-      >
-        {counterLoading ? 'Loading...' : (
-          taskList.map((task, index) => (
-            <TaskItem key={index} task={task}/>
-          ))
-      )
-        }
-        
-      </Box>
-    ); 
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "20px",
+        alignItems: "center",
+        paddingBlock: "10px",
+      }}
+    >
+      {counterLoading
+        ? "Loading..."
+        : taskList.map((task, index) => <TaskItem key={index} task={task} />)}
+    </Box>
+  );
 };
 
 export default TaskList;
