@@ -5,7 +5,7 @@ import Checkbox from "@mui/material/Checkbox";
 import { Button } from "@mui/material";
 import { Box, Typography } from "@mui/material";
 import { useDispatch } from "react-redux";
-import { changeTask } from "../TaskList/TaskSlice";
+import { changeTask, deleteTask } from "../TaskList/TaskSlice";
 
 
 interface Props {
@@ -41,7 +41,11 @@ const TaskItem: React.FC<Props> = ({ task }) => {
             {task.status ? "Выполнено" : "Невыполненно"}
           </Typography>
           <CardActions>
-            <Button size="small" sx={{ fontWeight: 600 }}>
+            <Button
+              onClick={() => dispatch(deleteTask(task.id))}
+              size="small"
+              sx={{ fontWeight: 600 }}
+            >
               X
             </Button>
 
